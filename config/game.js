@@ -99,7 +99,7 @@
  "movers": {
   "sled": {
    "ratio": 0.4,
-   "startsMovingAt": 950,
+   "startsMovingAt": 1500,
    "chainSpacing": 118
   },
   "olive": {
@@ -108,7 +108,7 @@
     0.35,
     0.55
    ],
-   "startsMovingAt": 950
+   "startsMovingAt": 1500
   },
   "rule": "x = meet + ratio*D/(1+ratio) - ratio*max(0, davidX - (thatX - D)); y follows the snow"
  },

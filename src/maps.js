@@ -85,7 +85,7 @@
     },
     terraces(r, k) {   // long steps down, each with room for something
       const S = [], lanes = [], extra = []; let x = 0, y = 0;
-      for (let i = 0; i < 3; i++) { const w = r.uniform(1050, 1250) * k; S.push(rock([x, y], [x + w * .5, y + 6], [x + w, y + 10])); lanes.push([S[i], x + 430 * k, x + w - 120 * k]); x += w; y += 10; const h = r.uniform(120, 190); extra.push(...arc(x + 20, y - 70, x + 320 * k, y + h - 60, 50, 4, i === 1 ? 'tortilla' : 'canelon')); y += h; }
+      for (let i = 0; i < 2; i++) { const w = r.uniform(1650, 1800) * k; S.push(rock([x, y], [x + w * .5, y + 6], [x + w, y + 10])); lanes.push([S[i], x + 430 * k, x + w - 120 * k]); x += w; y += 10; const h = r.uniform(120, 190); extra.push(...arc(x + 20, y - 70, x + 320 * k, y + h - 60, 50, 4, i === 1 ? 'tortilla' : 'canelon')); y += h; }
       const e = land(r, k, x, y, 800); S.push(e); return { surfs: S, lanes, extra };
     },
     beam_stairs(r, k) {   // wooden beams, each lower than the last
@@ -169,6 +169,12 @@
   };
   const HARD = { rollers: 0, plunge: 0, stairs_down: 0, downhill: .1, plateau: 0, towers: 0, roof: 0, sky_steps: 0, canyon: .1, stairs_up: .1, kickers: .15, halfpipe: .15, islands: .2, broken_bridge: .2, broken_hills: .15 };
 
+  // Sleds and olives come from far ahead. While they are on the screen they must not come up over a step or out of a gap
+  function comesUpAStep(surfs, s, things) {
+    const next = surfs.filter(q => q.kind === 'rock' && q.x0 >= s.x1 - 1).sort((p, q) => p.x0 - q.x0)[0]; if (!next || (next.x0 < s.x1 + 5 && Math.abs(next.y(next.x0) - s.y(s.x1)) < 30)) return false;
+    return things.some(o => o.r !== undefined && o.x - o.r * (o.D - 1250) / (1 + o.r) + (o.off || 0) > s.x1);
+  }
+
   function make(terrain, set) {
     const kinds = SETS[set][1];
     return (r, k) => {
@@ -180,7 +186,7 @@
         let x = a + r.uniform(0, 60) * k;
         for (let tries = 0; x < b - 60 * k && tries < 12; tries++) {
           const [things, end] = GROUP[next()](r, k, s, x);
-          if (end > b + 60 * k) continue;   // too long for what is left, try another
+          if (end > b + 60 * k || comesUpAStep(t.surfs, s, things)) continue;   // too long for what is left, try another
           o.push(...things); const free = rest(k) * r.uniform(.55, .85);
           if (r() < .4) o.push(...times(4, i => { const u = end + free * (.3 + i * .13); return O('canelon', u, s.y(Math.min(u, s.x1)) - 48); }).filter(c => c.x < b));
           x = end + free;

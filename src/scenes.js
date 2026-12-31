@@ -9,7 +9,7 @@
   const times = (n, f) => Array.from({ length: n }, (_, i) => f(i));
   const arc = (x0, y0, x1, y1, h, n, k = 'canelon') => times(n, i => { const u = i / (n - 1); return O(k, x0 + (x1 - x0) * u, y0 + (y1 - y0) * u - h * 4 * u * (1 - u)); });
   // slides or rolls toward David; `meet` is where they meet if he just keeps skiing
-  const mover = (k, meet, a = {}) => { const r = a.r ?? .4, D = a.D ?? 950; return O(k, meet + r * D / (1 + r), 0, { ...a, r, D }); };
+  const mover = (k, meet, a = {}) => { const r = a.r ?? .4, D = C.movers[k].startsMovingAt; return O(k, meet + r * D / (1 + r), 0, { ...a, r, D }); };
   const scene = (surfs, objs, ex, ey) => ({ surfs, objs, ex, ey });
 
   // How many things in a row a jump clears at speed 480*k, with a comfortable moment to tap
@@ -78,7 +78,7 @@
     },
     under_tower(r, k) {
       return scene([rock([0, 0], [200 * k, 30], [700 * k, 60], [1300 * k, 50], [1750 * k, 20]), slab([610 * k, 1090 * k], [520 * k, -230], [760 * k, -170], [1040 * k, -125], [1230 * k, -185])],
-        [mover('olive', 380 * k, { D: 700 }), O('stump', 820 * k, 60), mover('sled', 1300 * k, { D: 900, load: 1, n: 0 }), ...times(4, i => O('canelon', (700 + i * 95) * k, -240 + i * 20)), O('tortilla', 1360 * k, -250)], 1750 * k, 20);
+        [mover('olive', 380 * k), O('stump', 820 * k, 60), mover('sled', 1300 * k, { load: 1, n: 0 }), ...times(4, i => O('canelon', (700 + i * 95) * k, -240 + i * 20)), O('tortilla', 1360 * k, -250)], 1750 * k, 20);
     },
     flan_canyon(r, k) {
       const a = r.uniform(210, 250) * k, b = r.uniform(430, 500) * k;

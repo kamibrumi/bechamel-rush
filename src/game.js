@@ -87,9 +87,9 @@
     collect() {
       const s = this.s;
       for (const o of this.m.objs) {
-        if (o.gone) continue;
+        if (o.gone || o.passed) continue;
         const dx = o.x - s.x;
-        if (o.k === 'canelon' && dx < -110) { o.gone = -1; if (o.line === this.comboLine && this.combo) { if (this.combo >= 5) this.say('comboLost', {}); this.combo = 0; } continue; }
+        if (o.k === 'canelon' && dx < -110) { o.passed = true; if (o.line === this.comboLine && this.combo) { if (this.combo >= 5) this.say('comboLost', {}); this.combo = 0; } continue; }
         if (dx > 160 || dx < -160) continue;
         if (o.k === 'flag') {
           if (Math.abs(dx) < COL.flag.x && Math.abs(o.y - s.y) < COL.flag.y) {
