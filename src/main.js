@@ -31,16 +31,21 @@
   }
   const pause = () => { if (state === 'run' && run.phase !== 'dead') { show('pause'); BR.sound.music.pause(); } };
   const resume = () => { last = 0; show('run'); BR.sound.music.resume(); };
-  const home = () => { BR.sound.music.pause(); $('titleBest').textContent = kept.best ? `Best ${kept.best}` : ''; show('title'); };
+  const home = () => { BR.sound.music.pause(); $('titleBest').textContent = kept.best ? `Best ${kept.best}` : ''; offerFull(); show('title'); };
   function sound() { kept.soundOn = BR.sound.on = !BR.sound.on; scores.save(kept); BR.sound.start(); BR.sound.play('button'); for (const i of document.querySelectorAll('.soundIcon')) i.src = `assets/ui/sound-${BR.sound.on ? 'on' : 'off'}.svg`; }
-  const act = { play: newRun, again: newRun, pause, resume, home, sound };
+  // Without the bars of the browser. An iPhone browser can't do that for a game, only a game on the home screen can, so there it explains how
+  const page = document.documentElement, canFull = !!page.requestFullscreen && document.fullscreenEnabled;
+  const alone = () => navigator.standalone || !!document.fullscreenElement || matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches;
+  const offerFull = () => { $('fullButton').hidden = !/^https?:$/.test(location.protocol) || !matchMedia('(pointer: coarse)').matches || alone(); };
+  const full = () => { if (canFull) page.requestFullscreen({ navigationUI: 'hide' }).then(offerFull, () => show('full')); else show('full'); };
+  const act = { full, play: newRun, again: newRun, pause, resume, home, sound };
 
   function press() {   // the one button of the game
     BR.sound.start();
     if (state === 'run') { run.tap(); if (run.phase === 'run') $('hint').hidden = true; }
   }
   function main(key) {   // space or enter on a menu presses its main button
-    if (state === 'title' || ((state === 'over' || state === 'record') && since > .35)) newRun(); else if (state === 'pause') resume();
+    if (state === 'title' || ((state === 'over' || state === 'record') && since > .35)) newRun(); else if (state === 'pause') resume(); else if (state === 'full') home();
   }
   function wire() {
     addEventListener('pointerdown', e => { if (e.button > 0) return; const b = e.target.closest('button'); if (b) return; e.preventDefault(); press(); }, { passive: false });
@@ -67,7 +72,7 @@
       if (run.phase !== 'dead') { const k = run.m.paceNow() / 480, x = run.s.x + view.VW; if (!run.m.work(x + 2600 * k * k, 4)) run.m.work(x + 500 * k, 30); }
       view.frame(run, left / DT, dt, now, { hits: test.hits });
       if (state === 'run') { hud(); if (run.over) over(); }
-    } else if (state === 'title') view.still('ski', now, park, { size: 1.9 });
+    } else if (state === 'title' || state === 'full') view.still('ski', now, park, { size: 1.9 });
     else if (state === 'record') view.still('cheer', now, park, { speed: 0, at: .2, size: 1.7 });
     else if (state === 'pause') view.frame(run, 0, 0, now, { hits: test.hits });
   }

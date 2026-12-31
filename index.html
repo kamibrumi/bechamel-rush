@@ -30,9 +30,13 @@
 <section class="screen loading"><h1><small>David’s</small>Béchamel Rush</h1><div class="track"><i id="bar"></i></div><p id="loadText"></p></section>
 
 <section class="screen title">
-  <div class="side"><h1><small>David’s</small>Béchamel Rush</h1><button class="big" data-act="play">Play</button><p id="titleBest" class="onsky"></p></div>
+  <div class="side"><h1><small>David’s</small>Béchamel Rush</h1><button class="big" data-act="play">Play</button><button class="small" id="fullButton" data-act="full" hidden>Full screen</button><p id="titleBest" class="onsky"></p></div>
   <button class="round corner" data-act="sound" aria-label="Sound"><img class="soundIcon" alt=""></button>
 </section>
+
+<section class="screen full"><div class="card"><h2>Play in full screen</h2>
+  <ol><li>Tap Share <img src="assets/ui/share.svg" alt=""> in your browser. In Safari it can be behind the three dots.</li><li>Choose “Add to Home Screen”.</li><li>Open the game with its new icon.</li></ol>
+  <button class="big" data-act="home">Got it</button></div></section>
 
 <section class="screen pause"><div class="card"><h2>Paused</h2><button class="big" data-act="resume">Keep skiing</button>
   <div class="row"><button class="round" data-act="again" aria-label="Start again"><img src="assets/ui/again.svg" alt=""></button><button class="round" data-act="home" aria-label="Home"><img src="assets/ui/home.svg" alt=""></button><button class="round" data-act="sound" aria-label="Sound"><img class="soundIcon" alt=""></button></div></div></section>
