@@ -30,8 +30,10 @@
 
   class View {
     constructor(canvas) { this.cv = canvas; this.c = canvas.getContext('2d', { alpha: false }); this.fit(); this.reset(0); }
+    // The size comes from the canvas itself, not from the window: just after a turn, an iPhone can still report the old window size
+    check() { if (this.cv.clientWidth !== this.w || this.cv.clientHeight !== this.h) this.fit(); }
     fit() {
-      const r = Math.min(window.devicePixelRatio || 1, 3); this.w = window.innerWidth; this.h = window.innerHeight;
+      const r = Math.min(window.devicePixelRatio || 1, 3); this.w = this.cv.clientWidth || window.innerWidth; this.h = this.cv.clientHeight || window.innerHeight; this.cy = null;
       const k = Math.min(1, 2600 / (this.w * r)); this.r = r * k;   // very big screens: fewer pixels, same picture
       this.cv.width = Math.round(this.w * this.r); this.cv.height = Math.round(this.h * this.r);
       this.z = Math.min(this.w / VIEW_W, this.h / VIEW_H); this.VW = this.w / this.z; this.VH = this.h / this.z;

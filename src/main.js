@@ -59,13 +59,14 @@
     for (const n of ['contextmenu', 'gesturestart', 'dblclick']) addEventListener(n, e => e.preventDefault());
     document.addEventListener('touchmove', e => e.preventDefault(), { passive: false });
     document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); }); addEventListener('blur', () => { if (!test.bot) pause(); });
-    addEventListener('resize', () => { view.fit(); if (upright()) pause(); });
+    addEventListener('resize', () => { if (upright()) pause(); });
   }
   const upright = () => matchMedia('(orientation: portrait) and (pointer: coarse)').matches;
 
   function loop(ms) {
     requestAnimationFrame(loop); const now = ms / 1000, dt = last ? Math.min(.05, now - last) : 0; last = now; since += dt;
-    if (upright()) return;
+    if (upright()) { if (state === 'run') pause(); return; }
+    view.check();
     if (state === 'run' || state === 'over') {
       left += dt;
       while (left >= DT) { left -= DT; if (bot) bot.play(run); run.tick(); for (const e of run.events) { view.hear(e, run); BR.sound.hear(e); } run.events.length = 0; }
