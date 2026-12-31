@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-57 -41 114 77" width="114" height="77">
+<path d="M-52,4 Q4,-6 50,-6 Q53,14 47,28 Q0,26 -48,30 Q-55,18 -52,4Z" fill="#f9cf4e" stroke="#1c1a22" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<clipPath id="a">
+<path d="M-52,4 Q4,-6 50,-6 Q53,14 47,28 Q0,26 -48,30 Q-55,18 -52,4Z"/></clipPath>
+<g clip-path="url(#a)">
+<rect x="-40" y="8" width="24" height="6" rx="3.0" fill="#fdeaa6" transform="rotate(-3 -40 8)"/>
+<rect x="-8" y="3" width="26" height="6" rx="3.0" fill="#fdeaa6" transform="rotate(0 -8 3)"/>
+<rect x="26" y="2" width="20" height="6" rx="3.0" fill="#fdeaa6" transform="rotate(2 26 2)"/>
+<rect x="-30" y="18" width="28" height="6" rx="3.0" fill="#fdeaa6" transform="rotate(2 -30 18)"/>
+<rect x="6" y="14" width="24" height="6" rx="3.0" fill="#fdeaa6" transform="rotate(-3 6 14)"/>
+<rect x="34" y="15" width="20" height="6" rx="3.0" fill="#fdeaa6" transform="rotate(0 34 15)"/>
+<path d="M-52,31 Q0,20 50,28 V40 H-52Z" fill="#c9822b"/></g>
+<path d="M-52,4 Q4,-6 50,-6 Q53,14 47,28 Q0,26 -48,30 Q-55,18 -52,4Z" fill="none" stroke="#1c1a22" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-52,4 Q-10,-34 34,-36 Q52,-22 50,-6 Q4,-6 -52,4Z" fill="#c9822b" stroke="#1c1a22" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<clipPath id="b">
+<path d="M-52,4 Q-10,-34 34,-36 Q52,-22 50,-6 Q4,-6 -52,4Z"/></clipPath>
+<g clip-path="url(#b)">
+<path d="M-46,2 Q-8,-28 32,-31" stroke="#e8ab4d" stroke-width="7" fill="none"/>
+<ellipse cx="6" cy="-20" rx="11" ry="4" fill="#8f5217"/>
+<ellipse cx="26" cy="-26" rx="8" ry="3" fill="#8f5217"/>
+<ellipse cx="30" cy="-13" rx="11" ry="3.4" fill="#8f5217"/>
+<ellipse cx="-14" cy="-11" rx="9" ry="3" fill="#8f5217"/>
+<ellipse cx="8" cy="-9" rx="7" ry="2" fill="#a9671f"/></g>
+<path d="M-52,4 Q-10,-34 34,-36 Q52,-22 50,-6 Q4,-6 -52,4Z" fill="none" stroke="#1c1a22" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+</svg>

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>David’s Béchamel Rush</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Béchamel Rush">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#4fb4ea">
+<link rel="apple-touch-icon" href="assets/ui/app-icon-180.png">
+<link rel="icon" href="assets/ui/app-icon-192.png">
+<link rel="manifest" href="app.webmanifest">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-screen="loading">
+<canvas id="game" aria-label="David skiing down the mountain"></canvas>
+
+<div class="hud">
+  <div id="flags"><img alt=""><img alt=""><img alt=""><img alt=""><img alt=""></div>
+  <div id="bests"></div>
+  <div class="right"><span id="score">0</span><button class="round" data-act="pause" aria-label="Pause"><img src="assets/ui/pause.svg" alt=""></button></div>
+  <div id="combo"></div>
+  <div id="name">David’s Béchamel Rush</div>
+  <div id="hint" hidden></div>
+</div>
+
+<section class="screen loading"><h1><small>David’s</small>Béchamel Rush</h1><div class="track"><i id="bar"></i></div><p id="loadText"></p></section>
+
+<section class="screen title">
+  <div class="side"><h1><small>David’s</small>Béchamel Rush</h1><button class="big" data-act="play">Play</button><p id="titleBest" class="onsky"></p></div>
+  <button class="round corner" data-act="sound" aria-label="Sound"><img class="soundIcon" alt=""></button>
+</section>
+
+<section class="screen pause"><div class="card"><h2>Paused</h2><button class="big" data-act="resume">Keep skiing</button>
+  <div class="row"><button class="round" data-act="again" aria-label="Start again"><img src="assets/ui/again.svg" alt=""></button><button class="round" data-act="home" aria-label="Home"><img src="assets/ui/home.svg" alt=""></button><button class="round" data-act="sound" aria-label="Sound"><img class="soundIcon" alt=""></button></div></div></section>
+
+<section class="screen over"><div class="card"><h2 id="ouch">Ouch!</h2><strong id="endScore">0</strong><p id="endBests"></p>
+  <div class="row"><button class="big" data-act="again">Play again</button><button class="round" data-act="home" aria-label="Home"><img src="assets/ui/home.svg" alt=""></button></div></div></section>
+
+<section class="screen record"><div class="card wide"><h2>New record!</h2><div class="prize"><img src="assets/elements/svg/torrija.svg" alt="A torrija"><strong id="newScore">0</strong></div><p id="oldBest"></p>
+  <div class="row"><button class="big" data-act="again">Play again</button><button class="round" data-act="home" aria-label="Home"><img src="assets/ui/home.svg" alt=""></button></div></div></section>
+
+<div class="turn"><p>Turn your phone sideways</p></div>
+
+<script src="config/game.js"></script>
+<script src="assets/manifest.js"></script>
+<script src="src/physics.js"></script>
+<script src="src/scenes.js"></script>
+<script src="src/maps.js"></script>
+<script src="src/generator.js"></script>
+<script src="src/courses.js"></script>
+<script src="src/game.js"></script>
+<script src="src/bot.js"></script>
+<script src="src/terrain.js"></script>
+<script src="src/sound.js"></script>
+<script src="src/draw.js"></script>
+<script src="src/main.js"></script>
+</body>
+</html>
