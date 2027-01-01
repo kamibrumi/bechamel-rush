@@ -5,6 +5,7 @@
   const test = { seed: num('seed'), map: q.has('map') ? num('map') - 1 : undefined, pace: num('pace'), hits: q.has('hits'), bot: q.has('bot') };
   const kept = scores.load(); let view, run, bot, state = 'loading', park = Math.floor(Math.random() * 3), left = 0, last = 0, shown = {}, since = 0;
   BR.sound.on = kept.soundOn;
+  for (const r of BR.rewards.LIST) new Image().src = r.file;   // ready before he wins one, also without internet
 
   function show(s) {
     state = s; since = 0; document.body.dataset.screen = s;
@@ -26,7 +27,7 @@
     kept.recent = [...(kept.recent || []), ...run.maps].slice(-20);   // the next run starts with other maps
     const r = scores.add(kept, run.score);
     text(r.record ? 'newScore' : 'endScore', run.score);
-    if (r.record) { $('oldBest').textContent = r.old ? `You earned a torrija. Old best: ${r.old}` : 'You earned your first torrija.'; BR.sound.play('record'); show('record'); }
+    if (r.record) { const prize = BR.rewards.next(kept); scores.save(kept); $('prize').src = prize.file; $('oldBest').textContent = `You earned ${prize.name}!${r.old ? ` Old best: ${r.old}` : ''}`; BR.sound.play('record'); show('record'); }
     else { $('ouch').textContent = { gap: 'Whoa, a long way down!', mayo: 'Not the mayo!', olive: 'Olive attack!', sled: 'Special delivery!', pine: 'Hello, tree!', stump: 'Ouch, a stump!', icicle: 'Pointy!' }[run.dead.how] || 'Ouch!'; $('endBests').textContent = `Best ${kept.best}  ·  Today ${kept.day}`; show('over'); }
   }
   const pause = () => { if (state === 'run' && run.phase !== 'dead') { show('pause'); BR.sound.music.pause(); } };

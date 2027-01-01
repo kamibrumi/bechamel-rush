@@ -49,23 +49,54 @@
     c.beginPath(); trace(c, low.slice(1, -1).map(([x, y]) => [x, y - 6])); stroke(c, K.snowShade, 6);
   }
   function under(surfs, x, y) { let b = y + 1100; for (const s of surfs) if (s.kind === 'rock' && s.x0 <= x && x <= s.x1) { const v = s.y(x); if (v > y && v < b) b = v; } return b; }
+  // Lasaña lifted on giant spatulas. Its picture never changes, so each slab is worked out once and kept as a list of shapes to paint.
+  const SLABS = new WeakMap(), smooth = t => Math.sqrt(Math.max(0, 1 - (1 - Math.min(1, t)) ** 2));
+  function bake(s, at) {
+    const { x0, x1 } = s, n = Math.ceil((x1 - x0 + 4) / 3), xs = Array.from({ length: n + 1 }, (_, i) => x0 - 2 + (x1 - x0 + 4) * i / n), ys = xs.map(at), ops = [];
+    const strip = (a, b, i0 = 1, i1 = n - 1) => {   // a and b: how far below the skiing line, numbers or functions of x
+      const q = new Path2D(), f = v => typeof v === 'number' ? () => v : v, A = f(a), B = f(b);
+      for (let i = i0; i <= i1; i++) q.lineTo(xs[i], ys[i] + A(xs[i])); for (let i = i1; i >= i0; i--) q.lineTo(xs[i], ys[i] + B(xs[i])); q.closePath(); return q;
+    };
+    const fill = (p, col) => ops.push({ p, col }), line = (p, col, w) => ops.push({ p, col, w });
+    const cheese = new Path2D();   // melted threads, not where a spatula is
+    for (let k = Math.floor(x0 / 62); k <= x1 / 62; k++) {
+      const x = (k + .2 + .6 * hash(k, 51)) * 62, h = 20 + 64 * hash(k, 52), y = at(x) + 52; if (x < x0 + 16 || x > x1 - 16 || s.legs.some(l => Math.abs(l - x) < 98)) continue;
+      cheese.moveTo(x - 11, y); cheese.bezierCurveTo(x - 3, y + 10, x - 3, y + h * .5, x - 5, y + h); cheese.quadraticCurveTo(x, y + h + 11, x + 5, y + h); cheese.bezierCurveTo(x + 3, y + h * .5, x + 3, y + 10, x + 11, y); cheese.closePath();
+    }
+    fill(cheese, K.cheese); line(cheese, K.outline, 4);
+    const body = strip(6, 56); fill(body, K.pasta);
+    const meat = [new Path2D(), new Path2D()], ragu = new Path2D(), cream = new Path2D();
+    for (const d of [15, 29, 43]) {
+      ragu.addPath(strip(d, d + 7)); cream.addPath(strip(d + 7, d + 9.5));
+      for (let k = Math.ceil(x0 / 15); k <= x1 / 15; k++) { const x = k * 15 + 7 * hash(k, d), r = 5 + 2 * hash(k, d + 2), q = meat[hash(k, d + 3) > .45 ? 0 : 1]; if (x < x0 + 8 || x > x1 - 8) continue; const y = at(x) + d + 2.5 + 2 * hash(k, d + 1); q.moveTo(x + r, y); q.ellipse(x, y, r, 3.4, 0, 0, 7); }
+    }
+    fill(ragu, K.ragu); fill(meat[0], K.raguDark); fill(meat[1], K.raguLight); fill(cream, K.bechamel); line(body, K.outline, 5);
+    const edge = x => {   // béchamel: rounded drips of different lengths, rounded off at both ends
+      let d = 0; for (let k = Math.floor(x / 44) - 1; k <= x / 44 + 1; k++) { const t = Math.abs(x - (k + .5 + .4 * (hash(k, 61) - .5)) * 44) / (44 * (.26 + .12 * hash(k, 62))); if (t < 1) d = Math.max(d, 12 * (.25 + .75 * hash(k, 63)) * Math.pow(1 - t * t * t, .6)); }
+      return 7 + (3 + d + 1.5 * Math.sin(x / 11)) * smooth(Math.min(x - x0 + 2, x1 + 2 - x) / 20);
+    };
+    const sauce = strip(0, edge, 0, n); fill(sauce, K.bechamel); fill(strip(x => edge(x) - 4, edge, 0, n), K.bechamelShade);
+    for (const [a, b, col] of [[1, 3.6, K.gratin], [.5, 1.9, K.gratinDark]]) {   // browned spots
+      const q = new Path2D(); for (let k = Math.floor(x0 / 46); k <= x1 / 46; k++) { const x = (k + .3 + .5 * hash(k, 31)) * 46, r = (9 + 7 * hash(k, 32)) * a, t = Math.atan(s.slope(Math.max(x0, Math.min(x1 - 1, x)))); if (x < x0 + 18 || x > x1 - 18) continue; q.moveTo(x + r * Math.cos(t), at(x) + 6 + r * Math.sin(t)); q.ellipse(x, at(x) + 6, r, b, t, 0, 7); }
+      fill(q, col);
+    }
+    line(sauce, K.outline, 4.5); return ops;
+  }
+  function spatula(c, s, l, at, b) {
+    const y = at(l) + 24, h = Math.max(b + 10, y + 200), A = Math.max(l - 86, s.x0 + 6), B = Math.min(l + 86, s.x1 - 6), k = (at(B) - at(A)) / (B - A), Y = x => at(l) + 54 + k * (x - l);
+    const part = (col, w = 5) => { c.closePath(); c.fillStyle = col; c.fill(); stroke(c, K.outline, w); };
+    c.beginPath(); c.rect(l - 9, y + 60, 18, 118); part(K.fork);
+    c.beginPath(); c.moveTo(l - 15, y + 168); c.quadraticCurveTo(l, y + 156, l + 15, y + 168); c.lineTo(l + 19, h); c.lineTo(l - 19, h); part(K.handle);
+    c.beginPath(); c.moveTo(l - 8, y + 186); c.lineTo(l - 11, h); stroke(c, K.handleLight, 5);
+    c.beginPath(); for (let v = y + 228; v < h; v += 260) { c.moveTo(l + 7, v); c.arc(l + 3, v, 4, 0, 7); } c.fillStyle = K.outline; c.fill();
+    c.beginPath(); c.moveTo(A, Y(A)); c.lineTo(B, Y(B)); c.lineTo(B - 10, Y(B) + 15); c.quadraticCurveTo(l + 24, Y(l) + 24, l + 12, y + 92); c.lineTo(l - 12, y + 92); c.quadraticCurveTo(l - 24, Y(l) + 24, A + 10, Y(A) + 15); part(K.fork);
+    c.beginPath(); c.moveTo(A + 18, Y(A + 18) + 8); c.lineTo(B - 18, Y(B - 18) + 8); stroke(c, K.forkLight, 4);
+  }
   function slab(c, s, surfs) {
     const at = x => s.y(Math.max(s.x0, Math.min(s.x1, x)));
-    for (const l of s.legs) {
-      const y = at(l) + 24, b = under(surfs, l, y);
-      c.beginPath(); for (let v = y + 18; v < b - 20; v += 92) { const n = Math.min(v + 92, b); c.moveTo(l - 32, v); c.lineTo(l + 32, n); c.moveTo(l + 32, v); c.lineTo(l - 32, n); }
-      stroke(c, K.outline, 16); stroke(c, K.woodDark, 8);
-      for (const q of [l - 32, l + 32]) {
-        c.beginPath(); c.rect(q - 10, at(q) + 12, 20, b - at(q) + 8); c.fillStyle = K.wood; c.fill(); stroke(c, K.outline, 5);
-        c.beginPath(); c.moveTo(q - 3, at(q) + 60); c.lineTo(q - 3, b - 20); stroke(c, K.woodLight, 4);
-      }
-    }
-    const top = Array.from({ length: 61 }, (_, i) => { const x = s.x0 + (s.x1 - s.x0) * i / 60; return [x, at(x)]; }), back = top.slice().reverse();
-    const band = (a, b, col, w) => { c.beginPath(); trace(c, top.map(([x, y]) => [x, y + a + w * Math.sin(x / 12)])); trace(c, back.map(([x, y]) => [x, y + b + w * Math.sin(x / 12 + 1)]), false); c.closePath(); c.fillStyle = col; c.fill(); };
-    c.beginPath(); trace(c, top); trace(c, back.map(([x, y]) => [x, y + 52]), false); c.closePath(); stroke(c, K.outline, 9); c.fillStyle = K.pasta; c.fill();
-    c.save(); c.clip(); band(17, 27, K.ragu, 2.5); band(27, 32, '#fff3d6', 2); band(38, 47, K.ragu, 2.5); c.restore();
-    c.beginPath(); trace(c, top); trace(c, back.map(([x, y]) => [x, y + 13 + 9 * Math.max(0, Math.sin(x / 19)) + 3 * Math.sin(x / 7)]), false); c.closePath(); c.fillStyle = K.bechamel; c.fill(); stroke(c, K.outline, 4.5);
-    c.fillStyle = K.gratin; for (let i = 3; i < 61; i += 7) { const [x, y] = top[i]; c.beginPath(); c.ellipse(x, y + 6, 7, 3, 0, 0, 7); c.fill(); }
+    for (const l of s.legs) spatula(c, s, l, at, under(surfs, l, at(l) + 24));
+    if (!SLABS.has(s)) SLABS.set(s, bake(s, at));
+    for (const o of SLABS.get(s)) if (o.w) { c.strokeStyle = o.col; c.lineWidth = o.w; c.stroke(o.p); } else { c.fillStyle = o.col; c.fill(o.p); }
   }
   // A barra de pan on a giant fork. Once David has been on it, it breaks into pieces behind him: s.fell holds when each piece broke off.
   const PIECES = 7, FORK = new Path2D('M-15,172 C-13,300 -22,420 -24,1000 H24 C22,420 13,300 15,172Z'), TINES = new Path2D('M-52,20 V96 C-52,150 -30,176 0,182 C30,176 52,150 52,96 V20 H36 V92 Q36,104 27,104 Q18,104 18,92 V20 H8 V92 Q8,104 0,104 Q-8,104 -8,92 V20 H-18 V92 Q-18,104 -27,104 Q-36,104 -36,92 V20Z'), SHINE = new Path2D('M-44,60 V98 C-44,134 -28,156 -10,164 M-6,200 C-5,300 -12,420 -13,1000');
