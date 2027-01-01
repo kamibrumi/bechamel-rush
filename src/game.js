@@ -51,7 +51,7 @@
       this.collect();
       if (Math.floor(this.clock * 2) !== Math.floor((this.clock - DT) * 2)) m.forget(s.x - 1600);
     }
-    crumble() {   // a wooden beam falls to pieces behind him, once he has been on it
+    crumble() {   // a barra de pan falls to pieces behind him, once he has been on it
       const s = this.s, n = 7; if (s.on && s.on.kind === 'beam' && !s.on.fell) { s.on.fell = []; this.beams = [...(this.beams || []).slice(-3), s.on]; this.say('crumble', { x: s.x, y: s.y }); }
       for (const b of this.beams || []) while (b.fell.length < n && s.x > b.x0 + (b.x1 - b.x0) * (b.fell.length + 1) / n + 28) { const x = b.x0 + (b.x1 - b.x0) * (b.fell.length + .5) / n; b.fell.push(this.clock); this.say('plank', { x, y: b.y(x) }); }
     }

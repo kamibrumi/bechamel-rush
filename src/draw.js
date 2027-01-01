@@ -59,7 +59,7 @@
       if (e.type === 'land') { this.burst('snow-puff', 7, e.x + 20, e.y, 90 + Math.min(200, e.v * .16), { ...puff, vx: v * .7 }); if (e.v > 1100) this.shake = .18; }
       if (e.type === 'smash') this.burst('icicle-shard', 6, e.o.x, e.o.y - 40, 420, { vx: v * .6 });
       if (e.type === 'eat') this.burst('crumb', 6, e.o.x, e.o.y, 220, { vx: v * .8, col: { canelon: '#f8dc94', tortilla: '#f8cb48', croqueta: '#cf8630' }[e.o.k] });
-      if (e.type === 'plank') this.burst('crumb', 4, e.x, e.y + 15, 170, { vx: v * .1, col: ['#a9683a', '#7d4a27', '#ffffff'], s: 1.3 });
+      if (e.type === 'plank') this.burst('crumb', 4, e.x, e.y + 15, 170, { vx: v * .1, col: [K.crust, K.crustDark, K.crumb], s: 1.3 });
       if (e.type === 'oil') this.burst('oil-drop', 9, e.o.x, e.o.y - 40, 320, { vx: v * .6, s: 1.5 });
       if (e.type === 'bounce' && e.o.k === 'pine') this.burst('snow-puff', 7, e.x, e.y - 110, 170, { g: 500, spin: 0 });
       if (e.type === 'board' || e.type === 'bounce' && e.o.k !== 'pine') this.burst('snow-puff', 5, e.x, e.y, 150, puff);

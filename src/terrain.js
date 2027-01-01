@@ -1,4 +1,4 @@
-// Draws snow, rock, lasaña and wood. Only the part on screen is drawn, every frame.
+// Draws snow, rock, lasaña and bread. Only the part on screen is drawn, every frame.
 (function (BR) {
   const K = BR.config.colours, { Surf } = BR.physics;
   const hash = (a, b = 0) => { let h = Math.imul(a | 0, 374761393) + Math.imul(b | 0, 668265263); h = Math.imul(h ^ h >>> 13, 1274126177); return ((h ^ h >>> 16) >>> 0) / 4294967296; };
@@ -67,25 +67,34 @@
     c.beginPath(); trace(c, top); trace(c, back.map(([x, y]) => [x, y + 13 + 9 * Math.max(0, Math.sin(x / 19)) + 3 * Math.sin(x / 7)]), false); c.closePath(); c.fillStyle = K.bechamel; c.fill(); stroke(c, K.outline, 4.5);
     c.fillStyle = K.gratin; for (let i = 3; i < 61; i += 7) { const [x, y] = top[i]; c.beginPath(); c.ellipse(x, y + 6, 7, 3, 0, 0, 7); c.fill(); }
   }
-  // A plank on a crooked post. Once David has been on it, it falls to pieces behind him: s.fell holds when each piece broke off.
-  const PIECES = 7;
-  function plank(c, x, w, i, whole) {   // one piece, or the whole plank
-    c.beginPath(); if (whole) c.roundRect(x, 0, w, 30, 8); else trace(c, [[x, 0], [x + w, 0], [x + w - 5, 10], [x + w + 3, 20], [x + w - 3, 30], [x - 3, 30], [x + 3, 20], [x - 5, 10]]); if (!whole) c.closePath();
-    c.fillStyle = K.wood; c.fill(); stroke(c, K.outline, whole ? 5 : 4);
-    c.beginPath(); c.moveTo(x + w * .15, i % 2 ? 15 : 19); c.lineTo(x + w * (whole ? .45 : .8), i % 2 ? 15 : 19); if (whole) { c.moveTo(x + w * .6, 14); c.lineTo(x + w * .87, 14); } stroke(c, '#7d4a27', 4);
-    const n = whole ? 5 : 1, d = w / n; c.beginPath(); c.moveTo(x - 4, 2); c.lineTo(x + w + 4, 2); for (let k = n; k > 0; k--) c.quadraticCurveTo(x + (k - .5) * d, k % 2 ? 17 : 13, x + (k - 1) * d - (k === 1 ? 4 : 0), k === 1 ? 2 : 8); c.closePath(); c.fillStyle = K.snow; c.fill(); stroke(c, K.outline, 4);
-  }
-  function beam(c, s, clock) {
-    const [x, y] = s.p[0], w = s.x1 - s.x0, a = Math.atan(s.slope(s.x0 + 1)), f = s.fell, d = w / PIECES, mid = f?.[3], tip = mid === undefined ? 0 : Math.max(0, clock - mid);
-    if (tip < 1.5) {
-      c.save(); c.translate(x + w * .5, y + 20 + w * .5 * Math.tan(a)); c.translate(-tip * 40, 700 * tip * tip); c.rotate(-tip * .5);
-      c.beginPath(); trace(c, [[-w * .15, 0], [w * .22, 170], [-w * .08, 310], [w * .22, 480], [-w * .08, 780]]); stroke(c, K.outline, 33); stroke(c, K.woodDark, 23); c.restore();
+  // A barra de pan on a giant fork. Once David has been on it, it breaks into pieces behind him: s.fell holds when each piece broke off.
+  const PIECES = 7, FORK = new Path2D('M-15,172 C-13,300 -22,420 -24,1000 H24 C22,420 13,300 15,172Z'), TINES = new Path2D('M-52,20 V96 C-52,150 -30,176 0,182 C30,176 52,150 52,96 V20 H36 V92 Q36,104 27,104 Q18,104 18,92 V20 H8 V92 Q8,104 0,104 Q-8,104 -8,92 V20 H-18 V92 Q-18,104 -27,104 Q-36,104 -36,92 V20Z'), SHINE = new Path2D('M-44,60 V98 C-44,134 -28,156 -10,164 M-6,200 C-5,300 -12,420 -13,1000');
+  function fork(c) { for (const p of [FORK, TINES]) { c.fillStyle = K.fork; c.fill(p); c.strokeStyle = K.outline; c.lineWidth = 5; c.stroke(p); } c.strokeStyle = K.forkLight; c.lineWidth = 5; c.stroke(SHINE); }
+  function bread(c, w) {   // from 0 to w, with the snow he skis on at y = 0
+    const loaf = () => { c.beginPath(); c.moveTo(4, 20); c.bezierCurveTo(6, 7, 20, 3, 44, 3); c.lineTo(w - 44, 3); c.bezierCurveTo(w - 20, 3, w - 6, 7, w - 2, 20); c.bezierCurveTo(w - 6, 38, w - 30, 45, w - 60, 45); c.lineTo(60, 45); c.bezierCurveTo(30, 45, 6, 38, 4, 20); c.closePath(); };
+    loaf(); c.fillStyle = K.crust; c.fill();
+    c.save(); c.clip(); c.beginPath(); c.moveTo(0, 34); c.quadraticCurveTo(w / 2, 44, w, 34); c.lineTo(w, 60); c.lineTo(0, 60); c.closePath(); c.fillStyle = K.crustDark; c.fill(); c.restore();
+    loaf(); stroke(c, K.outline, 5);
+    for (let i = 0, n = Math.round(w / 52); i < n; i++) {   // the cuts on top of the loaf
+      const x = (i + .5) * w / n; c.beginPath(); c.moveTo(x - 17, 35); c.bezierCurveTo(x - 10, 22, x + 2, 15, x + 17, 12); c.bezierCurveTo(x + 13, 24, x + 2, 33, x - 17, 35); c.fillStyle = K.crumb; c.fill();
+      c.beginPath(); c.moveTo(x - 17, 35); c.bezierCurveTo(x - 10, 22, x + 2, 15, x + 17, 12); stroke(c, K.crustDark, 3.5);
     }
+    const a = 18, b = w - 18, n = Math.max(1, Math.round((b - a) / 46)), d = (b - a) / n; c.beginPath(); c.moveTo(a, 3); c.quadraticCurveTo(a, 0, a + 5, 0); c.lineTo(b - 5, 0); c.quadraticCurveTo(b, 0, b, 3);
+    for (let i = n; i > 0; i--) { const x = a + (i - 1) * d, k = 5 + i % 3 * 3; c.quadraticCurveTo(x + d * .85, k + 5, x + d * .5, k + 4); c.quadraticCurveTo(x + d * .2, k + 3, x, i === 1 ? 3 : 4); }
+    c.closePath(); c.fillStyle = K.snow; c.fill(); stroke(c, K.outline, 4); c.beginPath(); c.moveTo(a + 12, 3); c.lineTo(b - 12, 3); stroke(c, K.snowShade, 3);
+  }
+  const crack = (c, x, back, first) => { const p = [[x, -30], [x - 5, 8], [x + 4, 20], [x - 4, 31], [x + 2, 60]]; trace(c, back ? p.reverse() : p, first); };
+  function beam(c, s, clock) {
+    const [x, y] = s.p[0], W = s.x1 - s.x0, a = Math.atan(s.slope(s.x0 + 1)), w = W / Math.cos(a), f = s.fell, g = w / PIECES, mid = f?.[3], tip = mid === undefined ? 0 : Math.max(0, clock - mid);
+    if (tip < 1.5) { c.save(); c.translate(x + W / 2 - tip * 40, y + W / 2 * Math.tan(a) + 700 * tip * tip); c.rotate(-tip * .5); fork(c); c.restore(); }
     c.save(); c.translate(x, y); c.rotate(a);
-    if (!f) plank(c, 0, w / Math.cos(a), 0, true);
-    else for (let i = 0; i < PIECES; i++) {
-      const t = f[i] === undefined ? 0 : Math.max(0, clock - f[i]); if (t > 1.4) continue;
-      c.save(); c.translate((i + .5) * d - t * 60 * hash(i, 5), t ? 60 * t + 950 * t * t : 0); c.rotate(t * (hash(i, Math.floor(x)) - .5) * 9); plank(c, -d / 2, d, i, false); c.restore();
+    if (!f) bread(c, w);
+    else for (let i = 0; i < PIECES; i++) {   // the same loaf seven times, each time only one piece of it
+      const t = f[i] === undefined ? 0 : Math.max(0, clock - f[i]), m = (i + .5) * g; if (t > 1.4) continue;
+      c.save(); c.translate(m - t * 60 * hash(i, 5), t ? 60 * t + 950 * t * t : 0); c.rotate(t * (hash(i, Math.floor(x)) - .5) * 9); c.translate(-m, 0);
+      c.beginPath(); if (i) crack(c, i * g, true, true); else trace(c, [[-60, 60], [-60, -30]]); if (i < PIECES - 1) crack(c, (i + 1) * g, false, false); else trace(c, [[w + 60, -30], [w + 60, 60]], false); c.closePath(); c.clip();
+      bread(c, w); c.beginPath(); c.rect(-60, 1, w + 120, 42); c.clip();
+      c.beginPath(); if (i) crack(c, i * g, false, true); if (i < PIECES - 1) crack(c, (i + 1) * g, false, true); stroke(c, K.outline, 6); c.restore();
     }
     c.restore();
   }

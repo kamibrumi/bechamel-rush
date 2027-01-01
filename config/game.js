@@ -263,6 +263,11 @@
   "bechamel": "#fffaf0",
   "gratin": "#e0a040",
   "haze": "#d8eefa",
-  "oil": "#f2c21b"
+  "oil": "#f2c21b",
+  "crust": "#d98f35",
+  "crustDark": "#a8601f",
+  "crumb": "#f8dca0",
+  "fork": "#c3ccd9",
+  "forkLight": "#f4f8fc"
  }
 };
